@@ -100,7 +100,7 @@ jobs:
         run: yarn affine @affine/electron build
 
       - name: Signing By Apple Developer ID
-        if: ${{ inputs.platform == 'darwin' && inputs.apple_codesign }}
+        if: ${{ inputs.platform == 'darwin' && inputs.apple_codesign && secrets.CERTIFICATES_P12 != '' }}
         uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.CERTIFICATES_P12 }}
@@ -158,7 +158,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=14384
 
       - name: signing DMG
-        if: ${{ inputs.platform == 'darwin' && inputs.apple_codesign }}
+        if: ${{ inputs.platform == 'darwin' && inputs.apple_codesign && secrets.CERTIFICATES_P12 != '' }}
         run: |
           codesign --force --sign "Developer ID Application: TOEVERYTHING PTE. LTD." packages/frontend/apps/electron/out/${{ env.BUILD_TYPE }}/make/AFFiNE.dmg
 
