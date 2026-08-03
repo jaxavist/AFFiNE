@@ -6,6 +6,9 @@ import {
 
 export const LayoutColumnBlockSchema = defineBlockSchema({
   flavour: 'affine:layout-column',
+  props: (): Props => ({
+    width: '50%',
+  }),
   metadata: {
     version: 1,
     role: 'content',

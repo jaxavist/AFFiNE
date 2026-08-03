@@ -3,8 +3,8 @@ import {
   StoreExtensionProvider,
 } from '@blocksuite/affine-ext-loader';
 import {
-  LayoutRowBlockSchemaExtension,
   LayoutColumnBlockSchemaExtension,
+  LayoutRowBlockSchemaExtension,
 } from '@blocksuite/affine-model';
 
 export class LayoutStoreExtension extends StoreExtensionProvider {

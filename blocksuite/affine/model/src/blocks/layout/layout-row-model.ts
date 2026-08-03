@@ -6,6 +6,9 @@ import {
 
 export const LayoutRowBlockSchema = defineBlockSchema({
   flavour: 'affine:layout-row',
+  props: (): Props => ({
+    columns: 2,
+  }),
   metadata: {
     version: 1,
     role: 'content',

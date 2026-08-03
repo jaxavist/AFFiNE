@@ -1,3 +1,4 @@
+import { LayoutStoreExtension } from '@blocksuite/affine-block-layout/store';
 import {
   type StoreExtensionContext,
   StoreExtensionProvider,
@@ -27,6 +28,7 @@ export class NoteStoreExtension extends StoreExtensionProvider<
   ) {
     super.setup(context);
     context.register(NoteBlockSchemaExtension);
+    context.register(LayoutStoreExtension);
     if (options?.mode === 'edgeless') {
       context.register(EdgelessNoteBlockAdapterExtensions);
     } else {

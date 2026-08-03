@@ -22,7 +22,7 @@ import {
 } from '@blocksuite/affine-widget-slash-menu';
 import { HeadingsIcon } from '@blocksuite/icons/lit';
 import { BlockSelection } from '@blocksuite/std';
-import type { LayoutRowBlockModel } from '@blocksuite/affine-model';
+
 import { updateBlockAlign, updateBlockType } from '../commands';
 import { tooltips } from './tooltips';
 
@@ -82,7 +82,7 @@ const noteSlashMenuConfig: SlashMenuConfig = {
       group: `3_Layout@${index}`,
       description: `Create a ${cols}-column layout`,
       // icon: columnsIcon, // Assuming an icon exists, we can leave this undefined or use a generic one
-      action: ({ std, model }: any) => {
+      action: ({ model }: any) => {
         const { store } = model;
         const parent = store.getParent(model);
         if (!parent) return;

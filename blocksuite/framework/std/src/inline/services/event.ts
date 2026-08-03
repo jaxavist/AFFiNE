@@ -225,27 +225,25 @@ export class EventService<TextAttributes extends BaseTextAttributes> {
   };
 
   private readonly _onCompositionEnd = async (event: CompositionEvent) => {
-    if (!this.editor.rootElement || !this.editor.rootElement.isConnected) {
-      this._isComposing = false;
-      return;
-    }
-
-    const range = this.editor.rangeService.getNativeRange();
-    if (
-      this.editor.isReadonly ||
-      !range ||
-      !this._isRangeCompletelyInRoot(range)
-    ) {
-      this._isComposing = false;
-      return;
-    }
-
     try {
-      this.editor.rerenderWholeEditor();
-      await this.editor.waitForUpdate();
+      if (!this.editor.rootElement || !this.editor.rootElement.isConnected) {
+        return;
+      }
+
+      const range = this.editor.rangeService.getNativeRange();
+      if (
+        this.editor.isReadonly ||
+        !range ||
+        !this._isRangeCompletelyInRoot(range)
+      ) {
+        return;
+      }
 
       const inlineRange = this._compositionInlineRange;
       if (!inlineRange) return;
+
+      this.editor.rerenderWholeEditor();
+      await this.editor.waitForUpdate();
 
       event.preventDefault();
 

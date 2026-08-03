@@ -1,10 +1,11 @@
 import { CaptionedBlockComponent } from '@blocksuite/affine-components/caption';
 import type { LayoutColumnBlockModel } from '@blocksuite/affine-model';
 import { html } from 'lit';
+
 import { layoutStyles } from './styles.js';
 
 export class LayoutColumnBlockComponent extends CaptionedBlockComponent<LayoutColumnBlockModel> {
-  static override styles = layoutStyles;
+  static override styles = [CaptionedBlockComponent.styles, layoutStyles];
 
   override renderBlock() {
     return html`
