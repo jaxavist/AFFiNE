@@ -1,7 +1,93 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
 
+    },
+    " | " : {
+
+    },
+    " in One\nWorkspace" : {
+
+    },
+    "." : {
+
+    },
+    "6-digit code" : {
+
+    },
+    "A smart, local-first workspace\nthat helps teams write, plan,\nand communicate better." : {
+
+    },
+    "acknowledge that you agree to AFFiNE's" : {
+
+    },
+    "AFFiNE Cloud" : {
+
+    },
+    "AI Summary" : {
+
+    },
+    "and" : {
+
+    },
+    "By clicking \"Continue with Google/Email\" above, you" : {
+
+    },
+    "Cancel Anytime" : {
+
+    },
+    "Continue with Email" : {
+
+    },
+    "Email" : {
+
+    },
+    "Enter the code sent to" : {
+
+    },
+    "Enter your email address" : {
+
+    },
+    "Enter your password" : {
+
+    },
+    "Everything," : {
+
+    },
+    "G" : {
+
+    },
+    "Get Started" : {
+
+    },
+    "Goals" : {
+
+    },
+    "Individual Plans" : {
+
+    },
+    "Or" : {
+
+    },
+    "Overview" : {
+
+    },
+    "Project Brief" : {
+
+    },
+    "Sign in" : {
+
+    },
+    "We'll use this to improve your experience and prioritize relevant features." : {
+
+    },
+    "Which best describes you?" : {
+
+    },
+    "Write, organize, and connect ideas with docs, whiteboards, and AI." : {
+
+    }
   },
   "version" : "1.0"
 }

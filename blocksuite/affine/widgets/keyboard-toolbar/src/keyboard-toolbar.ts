@@ -25,9 +25,11 @@ import type {
 } from './config';
 import { keyboardToolbarStyles } from './styles';
 import {
+  consumeKeyboardToolbarClick,
   isKeyboardSubToolBarConfig,
   isKeyboardToolBarActionItem,
   isKeyboardToolPanelConfig,
+  rememberKeyboardToolbarActivation,
 } from './utils';
 
 export const AFFINE_KEYBOARD_TOOLBAR = 'affine-keyboard-toolbar';
@@ -81,6 +83,7 @@ export class AffineKeyboardToolbar extends SignalWatcher(
   };
 
   private readonly _currentPanelIndex$ = signal(-1);
+  private readonly _clickSuppressionState = { suppressNextClick: false };
 
   private readonly _goPrevToolbar = () => {
     if (!this._isSubToolbarOpened) return;
@@ -114,6 +117,14 @@ export class AffineKeyboardToolbar extends SignalWatcher(
       }
     }
     this._lastActiveItem$.value = item;
+  };
+
+  private readonly _isKeyboardActivation = (event: KeyboardEvent) => {
+    return event.key === 'Enter' || event.key === ' ';
+  };
+
+  private readonly _isPrimaryPointerEvent = (event: PointerEvent) => {
+    return event.button === 0;
   };
 
   private readonly _lastActiveItem$ = signal<KeyboardToolbarItem | null>(null);
@@ -215,7 +226,26 @@ export class AffineKeyboardToolbar extends SignalWatcher(
       size="36px"
       style=${style}
       ?disabled=${disabled}
-      @click=${() => {
+      @pointerdown=${(event: PointerEvent) => {
+        event.preventDefault();
+        if (!this._isPrimaryPointerEvent(event) || disabled) return;
+        rememberKeyboardToolbarActivation(this._clickSuppressionState);
+        this._handleItemClick(item, index);
+      }}
+      @keydown=${(event: KeyboardEvent) => {
+        if (!this._isKeyboardActivation(event) || disabled) return;
+        event.preventDefault();
+        rememberKeyboardToolbarActivation(this._clickSuppressionState);
+        this._handleItemClick(item, index);
+      }}
+      @click=${(event: MouseEvent) => {
+        if (!consumeKeyboardToolbarClick(this._clickSuppressionState)) {
+          event.preventDefault();
+          return;
+        }
+        if (disabled) {
+          return;
+        }
         this._handleItemClick(item, index);
       }}
     >
@@ -230,7 +260,28 @@ export class AffineKeyboardToolbar extends SignalWatcher(
     const goPrevToolbarAction = when(
       this._isSubToolbarOpened,
       () =>
-        html`<icon-button size="36px" @click=${this._goPrevToolbar}>
+        html`<icon-button
+          size="36px"
+          @pointerdown=${(event: PointerEvent) => {
+            event.preventDefault();
+            if (!this._isPrimaryPointerEvent(event)) return;
+            rememberKeyboardToolbarActivation(this._clickSuppressionState);
+            this._goPrevToolbar();
+          }}
+          @keydown=${(event: KeyboardEvent) => {
+            if (!this._isKeyboardActivation(event)) return;
+            event.preventDefault();
+            rememberKeyboardToolbarActivation(this._clickSuppressionState);
+            this._goPrevToolbar();
+          }}
+          @click=${(event: MouseEvent) => {
+            if (!consumeKeyboardToolbarClick(this._clickSuppressionState)) {
+              event.preventDefault();
+              return;
+            }
+            this._goPrevToolbar();
+          }}
+        >
           ${ArrowLeftBigIcon()}
         </icon-button>`
     );
@@ -247,7 +298,39 @@ export class AffineKeyboardToolbar extends SignalWatcher(
     return html`<div class="keyboard-container">
       <icon-button
         size="36px"
-        @click=${() => {
+        @pointerdown=${(event: PointerEvent) => {
+          event.preventDefault();
+          if (!this._isPrimaryPointerEvent(event)) return;
+          rememberKeyboardToolbarActivation(this._clickSuppressionState);
+          if (this.keyboard.staticHeight$.value === 0) {
+            this._closeToolPanel();
+            return;
+          }
+          if (this.keyboard.visible$.peek()) {
+            this.keyboard.hide();
+          } else {
+            this.keyboard.show();
+          }
+        }}
+        @keydown=${(event: KeyboardEvent) => {
+          if (!this._isKeyboardActivation(event)) return;
+          event.preventDefault();
+          rememberKeyboardToolbarActivation(this._clickSuppressionState);
+          if (this.keyboard.staticHeight$.value === 0) {
+            this._closeToolPanel();
+            return;
+          }
+          if (this.keyboard.visible$.peek()) {
+            this.keyboard.hide();
+          } else {
+            this.keyboard.show();
+          }
+        }}
+        @click=${(event: MouseEvent) => {
+          if (!consumeKeyboardToolbarClick(this._clickSuppressionState)) {
+            event.preventDefault();
+            return;
+          }
           if (this.keyboard.staticHeight$.value === 0) {
             this._closeToolPanel();
             return;

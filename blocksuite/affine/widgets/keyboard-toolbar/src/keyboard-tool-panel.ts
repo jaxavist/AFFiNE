@@ -16,6 +16,10 @@ import type {
   KeyboardToolPanelGroup,
 } from './config.js';
 import { keyboardToolPanelStyles } from './styles.js';
+import {
+  consumeKeyboardToolbarClick,
+  rememberKeyboardToolbarActivation,
+} from './utils.js';
 
 export const AFFINE_KEYBOARD_TOOL_PANEL = 'affine-keyboard-tool-panel';
 
@@ -27,11 +31,21 @@ export class AffineKeyboardToolPanel extends SignalWatcher(
 ) {
   static override styles = keyboardToolPanelStyles;
 
+  private readonly _clickSuppressionState = { suppressNextClick: false };
+
   private readonly _handleItemClick = (item: KeyboardToolbarActionItem) => {
     if (item.disableWhen && item.disableWhen(this.context)) return;
     if (item.action) {
       Promise.resolve(item.action(this.context)).catch(console.error);
     }
+  };
+
+  private readonly _isKeyboardActivation = (event: KeyboardEvent) => {
+    return event.key === 'Enter' || event.key === ' ';
+  };
+
+  private readonly _isPrimaryPointerEvent = (event: PointerEvent) => {
+    return event.button === 0;
   };
 
   private _renderGroup(group: KeyboardToolPanelGroup) {
@@ -57,7 +71,28 @@ export class AffineKeyboardToolPanel extends SignalWatcher(
 
   private _renderItem(item: KeyboardToolbarActionItem) {
     return html`<div class="keyboard-tool-panel-item">
-      <button @click=${() => this._handleItemClick(item)}>
+      <button
+        type="button"
+        @pointerdown=${(event: PointerEvent) => {
+          event.preventDefault();
+          if (!this._isPrimaryPointerEvent(event)) return;
+          rememberKeyboardToolbarActivation(this._clickSuppressionState);
+          this._handleItemClick(item);
+        }}
+        @keydown=${(event: KeyboardEvent) => {
+          if (!this._isKeyboardActivation(event)) return;
+          event.preventDefault();
+          rememberKeyboardToolbarActivation(this._clickSuppressionState);
+          this._handleItemClick(item);
+        }}
+        @click=${(event: MouseEvent) => {
+          if (!consumeKeyboardToolbarClick(this._clickSuppressionState)) {
+            event.preventDefault();
+            return;
+          }
+          this._handleItemClick(item);
+        }}
+      >
         ${this._renderIcon(item.icon)}
       </button>
       <span>${item.name}</span>
