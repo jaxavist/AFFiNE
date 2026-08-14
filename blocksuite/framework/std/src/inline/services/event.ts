@@ -62,7 +62,7 @@ export class EventService<TextAttributes extends BaseTextAttributes> {
       if (otherRoot && otherRoot !== rootElement) return;
     }
 
-    if (this._isComposing) {
+    if (this._isComposing || event.isComposing) {
       if (IS_ANDROID && event.inputType === 'insertCompositionText') {
         const compositionInlineRange = this.editor.toInlineRange(range);
         if (compositionInlineRange) {
@@ -225,46 +225,50 @@ export class EventService<TextAttributes extends BaseTextAttributes> {
   };
 
   private readonly _onCompositionEnd = async (event: CompositionEvent) => {
-    this._isComposing = false;
-    if (!this.editor.rootElement || !this.editor.rootElement.isConnected) {
-      return;
+    try {
+      if (!this.editor.rootElement || !this.editor.rootElement.isConnected) {
+        return;
+      }
+
+      const range = this.editor.rangeService.getNativeRange();
+      if (
+        this.editor.isReadonly ||
+        !range ||
+        !this._isRangeCompletelyInRoot(range)
+      ) {
+        return;
+      }
+
+      const inlineRange = this._compositionInlineRange;
+      if (!inlineRange) return;
+
+      this.editor.rerenderWholeEditor();
+      await this.editor.waitForUpdate();
+
+      event.preventDefault();
+
+      const ctx: CompositionEndHookCtx<TextAttributes> = {
+        inlineEditor: this.editor,
+        raw: event,
+        inlineRange,
+        data: event.data,
+        attributes: {} as TextAttributes,
+      };
+      this.editor.hooks.compositionEnd?.(ctx);
+
+      const { inlineRange: newInlineRange, data: newData } = ctx;
+      if (newData && newData.length > 0) {
+        this.editor.insertText(newInlineRange, newData, ctx.attributes);
+        this.editor.setInlineRange({
+          index: newInlineRange.index + newData.length,
+          length: 0,
+        });
+      }
+
+      this.editor.slots.inputting.next(event.data ?? '');
+    } finally {
+      this._isComposing = false;
     }
-
-    const range = this.editor.rangeService.getNativeRange();
-    if (
-      this.editor.isReadonly ||
-      !range ||
-      !this._isRangeCompletelyInRoot(range)
-    )
-      return;
-
-    this.editor.rerenderWholeEditor();
-    await this.editor.waitForUpdate();
-
-    const inlineRange = this._compositionInlineRange;
-    if (!inlineRange) return;
-
-    event.preventDefault();
-
-    const ctx: CompositionEndHookCtx<TextAttributes> = {
-      inlineEditor: this.editor,
-      raw: event,
-      inlineRange,
-      data: event.data,
-      attributes: {} as TextAttributes,
-    };
-    this.editor.hooks.compositionEnd?.(ctx);
-
-    const { inlineRange: newInlineRange, data: newData } = ctx;
-    if (newData && newData.length > 0) {
-      this.editor.insertText(newInlineRange, newData, ctx.attributes);
-      this.editor.setInlineRange({
-        index: newInlineRange.index + newData.length,
-        length: 0,
-      });
-    }
-
-    this.editor.slots.inputting.next(event.data ?? '');
   };
 
   private readonly _onCompositionStart = (event: CompositionEvent) => {
