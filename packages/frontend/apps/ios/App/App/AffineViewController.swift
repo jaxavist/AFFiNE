@@ -87,6 +87,13 @@ class AFFiNEViewController: CAPBridgeViewController, UIScrollViewDelegate, Affin
     }
     intelligentsButtonTimer = timer
     RunLoop.main.add(timer, forMode: .common)
+    processShareInboxIfNeeded()
+  }
+
+  func processShareInboxIfNeeded() {
+    ShareInboxImporter.shared.syncWorkspaceCache(from: webView)
+    // Cold start needs retries until workspace/JS bridge are ready.
+    ShareInboxImporter.shared.processPendingItems(using: webView)
   }
 
   private func checkEligibilityOfIntelligent() {
